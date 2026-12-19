@@ -1,0 +1,36 @@
+package task11.dataservice.decorator;
+
+import task11.dataservice.api.DataService;
+import task11.dataservice.sink.LogSink;
+
+import java.util.Objects;
+import java.util.Optional;
+
+public final class LoggingDataServiceDecorator extends DataServiceDecorator {
+    private final LogSink logSink;
+
+    public LoggingDataServiceDecorator(DataService delegate, LogSink logSink) {
+        super(delegate);
+        this.logSink = Objects.requireNonNull(logSink, "logSink");
+    }
+
+    @Override
+    public Optional<String> findDataByKey(String key) {
+        Optional<String> result = delegate.findDataByKey(key);
+        logSink.log("find key=" + key + " found=" + result.isPresent());
+        return result;
+    }
+
+    @Override
+    public void saveData(String key, String data) {
+        delegate.saveData(key, data);
+        logSink.log("save key=" + key);
+    }
+
+    @Override
+    public boolean deleteData(String key) {
+        boolean deleted = delegate.deleteData(key);
+        logSink.log("delete key=" + key + " deleted=" + deleted);
+        return deleted;
+    }
+}
